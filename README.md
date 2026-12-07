@@ -27,3 +27,10 @@ Coursework and capstone for the AI Architecture Design course. The system used t
 | --- | --- |
 | Use-case flow document | [Session 2 use-case flow](docs/02-usecase-flow.md) |
 | Sequence diagram | [Risky-clause recommendation sequence diagram](diagrams/src/02-usecase-flow.drawio) |
+
+### Assignment 5 - Service Deployment and Multi-Turn Context
+
+| Deliverable | File |
+| --- | --- |
+| Deployment and context notes | [Session 5 notes](docs/05-deployment-and-context.md) |
+| Deployment diagram | [Draw.io source](diagrams/src/05-deployment-view.drawio) · [PNG preview](diagrams/05-deployment-view.png) |
