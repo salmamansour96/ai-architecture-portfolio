@@ -4,7 +4,7 @@ Bonod is an Arabic/English contract review assistant. The walkthrough follows a 
 
 - [Architecture document (PDF)](architecture-document.pdf)
 - [Walkthrough slides (PDF)](walkthrough-slides.pdf)
-- [PoC walkthrough video (3:18, extractive mode)](bonod-walkthrough.mp4)
+- [PoC walkthrough video]
 
 ## A. Framing and governance
 
