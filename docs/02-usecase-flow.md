@@ -49,3 +49,21 @@ Assumed targets, to be measured. P95 target: 800 ms.
 | Assemble + disclaimer | 50 ms |
 | Network + UI | 200 ms |
 | **Total** | **430 ms** (370 ms headroom) |
+
+## Shadow traffic and A/B rollout
+
+Shadow the candidate recommendation pipeline on a subset of eligible contract opens. The current pipeline serves the user throughout the shadow run. Compare the current and candidate recommendation IDs, lawyer-reviewed risk labels, source validity and processing cost using the same contract version, party and approved Clause Library snapshot. Write candidate results to an isolated evaluation store inside the hosting boundary. Production recommendation records and user responses continue to come from the current pipeline.
+
+**Eligibility and sampling.** Mirror only successful, authorized opens of contracts approved for evaluation, after the ownership check. Use a stable keyed hash of `tenant_id`, `contract_id` and experiment ID to assign contracts to nested sample bands. Repeated opens stay in the same band and share a deduplication key for the contract version, party, library snapshot and candidate version. Track actual coverage by contract language, scanned vs digital input, and party. Schedule an internal replay of approved fixtures for underrepresented groups. Use a bounded async queue and separate candidate capacity. On saturation, drop the shadow copy and record the drop without delaying the primary response.
+
+| Phase | Share of eligible opens in the sample band | Evidence before increasing |
+| --- | ---: | --- |
+| Smoke | 1% | At least 24 hours and 100 unique contract versions. Verify authorization, approved source IDs and isolation of candidate outputs. |
+| Compare | 5% | At least another 24 hours and 500 unique versions at this stage. Review paired disagreements with legal reviewers and check load across language and input groups. |
+| Validation | 10% maximum | At least another 24 hours and 1,000 unique versions at this stage, plus the approved sample size for the planned decision metrics. Extend the window when volume or coverage is low. |
+
+These percentages and sample floors are pilot starting points. Set the candidate jobs-per-second ceiling from a load test before enabling traffic. Measure assignment rate, accepted shadow jobs, drops and distinct versions separately so the configured percentage can be compared with actual coverage. Also track production recommendation P95 against the 800 ms target, candidate error rate, candidate work per sampled contract, and any recommendations missing an approved source or disclaimer.
+
+**Stop and revert.** Set shadow sampling to 0% on any access leak or candidate recommendation with an unauthorized source. Pause expansion when production P95 exceeds 800 ms or candidate errors exceed 1% in two consecutive 15-minute windows with enough traffic to evaluate them. Disable sampling on sustained breaches or material quality regressions confirmed by human review. The current pipeline keeps serving. If a candidate is already exposed in a live experiment, switch its allocation to 0% and restore the last approved release configuration through the deployment workflow.
+
+**Live A/B after shadow validation.** Use a separate experiment ID and keep assignment stable by tenant/contract. A proposed first live split is 95% current and 5% candidate. Size the experiment in advance using the baseline lawyer-acceptance rate, the minimum improvement worth detecting and the contract-level assignment unit. Compare lawyer acceptance and high-risk clause recall before expanding the candidate share. Shadow outputs provide safety and quality evidence. User behavior metrics require live exposure.
