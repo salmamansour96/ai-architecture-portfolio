@@ -34,3 +34,12 @@ Coursework and capstone for the AI Architecture Design course. The system used t
 | --- | --- |
 | Deployment and context notes | [Session 5 notes](docs/05-deployment-and-context.md) |
 | Deployment diagram | [Draw.io source](diagrams/src/05-deployment-view.drawio) · [PNG preview](diagrams/05-deployment-view.png) |
+
+## Capstone
+
+- [Architecture document (PDF)](capstone/architecture-document.pdf)
+- [Walkthrough slides (PDF)](capstone/walkthrough-slides.pdf)
+- [Architecture working notes](capstone/README.md)
+- [C1, C2 and C3 architecture diagrams](diagrams/README.md)
+- [Runnable Bonod Q&A demo and evaluation](poc/README.md)
+- [Bonod PoC walkthrough video (3:18, extractive mode)](capstone/bonod-walkthrough.mp4)

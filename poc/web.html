@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonod contract Q&amp;A</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f6f5; color: #10263b; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 42px 22px; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1; margin: 0 0 12px; }
+  header p { color: #455e6c; margin: 0 0 28px; }
+  section { background: #fff; border: 1px solid #d2e2e1; border-radius: 12px; padding: 22px; margin: 16px 0; }
+  h2 { font-size: 1.2rem; margin: 0 0 12px; }
+  form { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  input { flex: 1; min-width: 220px; font: inherit; padding: 9px 10px; border: 1px solid #9db4b5; border-radius: 6px; }
+  button { padding: 10px 17px; border: 0; border-radius: 6px; background: #08656b; color: white; font: inherit; font-weight: 650; }
+  button:disabled { opacity: .5; }
+  #status { min-height: 1.5em; color: #245961; margin: 8px 0 0; }
+  #turns:empty { display: none; }
+  article { border-top: 1px solid #d2e2e1; padding: 15px 0 0; margin: 15px 0 0; }
+  article p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .question { font-weight: 650; }
+  .answer { padding: 12px; background: #edf6f5; border-radius: 8px; }
+  .sources { display: flex; flex-wrap: wrap; gap: 12px; }
+  .sources a { color: #08656b; }
+</style>
+<main>
+  <header><h1>Bonod</h1><p>Upload a contract and ask questions with clause and page citations.</p></header>
+  <section>
+    <h2>Upload contract</h2>
+    <form id="upload">
+      <input id="contract" type="file" aria-label="Contract PDF or text file" accept=".pdf,application/pdf,.txt,text/plain" required>
+      <button id="uploadButton">Upload and index</button>
+    </form>
+    <p id="status" role="status">Choose a PDF or UTF-8 text contract. Scanned pages use local Arabic OCR.</p>
+  </section>
+  <section>
+    <h2>Ask about this contract</h2>
+    <form id="ask">
+      <input id="question" type="text" dir="auto" aria-label="Contract question" maxlength="500" required disabled>
+      <button id="askButton" disabled>Ask Bonod</button>
+    </form>
+    <div id="turns" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const status = byId('status');
+  const question = byId('question');
+  const turns = byId('turns');
+  let contractId;
+  let originalPdf;
+
+  async function send(path, body, headers) {
+    const response = await fetch(path, { method: 'POST', body, headers });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    return data;
+  }
+
+  function busy(value) {
+    byId('uploadButton').disabled = value;
+    byId('askButton').disabled = value || !contractId;
+    question.disabled = value || !contractId;
+  }
+
+  byId('upload').addEventListener('submit', async event => {
+    event.preventDefault();
+    const file = byId('contract').files[0];
+    busy(true);
+    status.textContent = 'Reading pages, running local OCR if needed, and indexing clauses…';
+    try {
+      const data = await send('/upload', file, { 'X-Contract-Name': encodeURIComponent(file.name) });
+      contractId = data.id;
+      if (originalPdf) URL.revokeObjectURL(originalPdf);
+      originalPdf = /\.pdf$/i.test(file.name) ? URL.createObjectURL(new Blob([file], { type: 'application/pdf' })) : undefined;
+      turns.replaceChildren();
+      question.value = '';
+      const ocr = data.ocrPages.length ? ` Local OCR ran on pages ${data.ocrPages.join(', ')}.` : '';
+      const review = data.reviewPages.length ? ` Review unreadable pages ${data.reviewPages.join(', ')}.` : '';
+      status.textContent = `Ready. Indexed ${data.clauses} clause chunks from ${data.pages} pages.${ocr}${review}`;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy(false);
+      question.focus();
+    }
+  });
+
+  byId('ask').addEventListener('submit', async event => {
+    event.preventDefault();
+    const text = question.value.trim();
+    if (!text || !contractId) return;
+    busy(true);
+    const turn = document.createElement('article');
+    const prompt = document.createElement('p');
+    const answer = document.createElement('p');
+    prompt.className = 'question';
+    answer.className = 'answer';
+    prompt.dir = answer.dir = 'auto';
+    prompt.textContent = text;
+    answer.textContent = 'Searching clauses and preparing the answer…';
+    turn.append(prompt, answer);
+    turns.prepend(turn);
+    try {
+      const data = await send('/question', JSON.stringify({ id: contractId, question: text }), { 'Content-Type': 'application/json' });
+      answer.textContent = data.answer;
+      if (originalPdf && data.citations.length) {
+        const sources = document.createElement('div');
+        sources.className = 'sources';
+        const seen = new Set();
+        for (const citation of data.citations) {
+          const label = `Clause ${citation.clause}, original PDF page ${citation.page}`;
+          if (seen.has(label)) continue;
+          seen.add(label);
+          const link = document.createElement('a');
+          link.href = `${originalPdf}#page=${citation.page}`;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = label;
+          sources.append(link);
+        }
+        turn.append(sources);
+      }
+      question.value = '';
+    } catch (error) {
+      answer.textContent = error.message;
+    } finally {
+      busy(false);
+      question.focus();
+    }
+  });
+</script>
+</html>

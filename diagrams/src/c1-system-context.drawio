@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram id="bonod-c1" name="C1 Context">
+    <mxGraphModel grid="1" gridSize="10" guides="1" page="1" pageScale="1" pageWidth="1160" pageHeight="480" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="boundary" value="IN-COUNTRY HOSTING BOUNDARY" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;fontSize=13;fontStyle=1;fontColor=#334155;fillColor=#f8fafc;strokeColor=#64748b;dashed=1;" vertex="1" parent="1"><mxGeometry x="550" y="105" width="545" height="300" as="geometry"/></mxCell>
+        <mxCell id="title" value="Bonod | C1 System Context" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=28;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="48" y="25" width="1040" height="42" as="geometry"/></mxCell>
+        <mxCell id="scope" value="Bilingual Arabic/English Contract Review Assistant" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="48" y="68" width="1040" height="28" as="geometry"/></mxCell>
+        <mxCell id="user" value="&lt;b&gt;User / Web App&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#334155&quot;&gt;Contract reviewer using the browser interface&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;spacing=5;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;fontSize=13;" vertex="1" parent="1"><mxGeometry x="65" y="206" width="205" height="102" as="geometry"/></mxCell>
+        <mxCell id="system" value="&lt;b&gt;Bonod&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#334155&quot;&gt;Accepts contracts, processes digital and scanned Arabic PDFs, and answers questions with clause and page citations.&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;spacing=5;fillColor=#e0e7ff;strokeColor=#4f46e5;fontColor=#0f172a;fontSize=13;" vertex="1" parent="1"><mxGeometry x="625" y="198" width="385" height="118" as="geometry"/></mxCell>
+        <mxCell id="edge1" value="Upload a contract or ask a question" source="user" target="system" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;dashed=0;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=0;entryY=0.28;"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-13" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="edge2" value="Return upload status or a cited answer" source="system" target="user" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;dashed=0;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.74;entryX=1;entryY=0.78;"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="13" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="trust" value="Contract files, conversation history and model serving stay inside the hosting boundary." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontStyle=0;fontColor=#0f172a;" vertex="1" parent="1"><mxGeometry x="573" y="347" width="490" height="34" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
