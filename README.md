@@ -42,4 +42,4 @@ Coursework and capstone for the AI Architecture Design course. The system used t
 - [Architecture working notes](capstone/README.md)
 - [C1, C2 and C3 architecture diagrams](diagrams/README.md)
 - [Runnable Bonod Q&A demo and evaluation](poc/README.md)
-- [Bonod PoC walkthrough video (3:18, extractive mode)](capstone/bonod-walkthrough.mp4)
+- [Bonod PoC walkthrough video]
