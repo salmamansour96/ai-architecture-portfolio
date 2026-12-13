@@ -32,6 +32,7 @@ Thresholds are set before testing and written down. Questions below require evid
 | S2 | Every search tenant filter built server-side? | P5 |
 | S3 | Cross-tenant test passed? | P5 |
 | S4 | Contract text delimited as data; injection test set passed? | P1 |
+| S5 | Cache hits enforce current contract access, and update, revocation and deletion tests deny use of stale entries? | P1, P5 |
 | **Privacy (PDPL)** | | |
 | D1 | Contract text stays inside boundary; no outbound calls? | P1 |
 | D2 | Lawful basis and user consent for personal-data processing documented? | P1 |
@@ -65,6 +66,23 @@ D2 and D3 need confirmation by someone with PDPL legal expertise. **Production t
 | P5 | Cross-tenant test leaks | 0 |
 
 Headline value metrics: risky-clause recall against an expert baseline (prefer recall over precision); review time versus manual review (measure the manual baseline first); cost per contract. Guardrail metrics: abstain rate (zero is suspicious), human-review flag rate, and error-report rate.
+
+## Caching policy for high-throughput inference
+
+Caching targets repeated search and recommendation reads on authorized contracts. Start with a bounded in-process cache inside the Query (RAG) Service. Add a self-hosted shared cache inside the same hosting boundary if load testing shows that replicas are repeating enough work to justify it. TTLs below are pilot defaults.
+
+| Inference path | Cached value | Key beyond tenant, contract and active version | TTL |
+| --- | --- | --- | --- |
+| Single-turn contract Q&A retrieval | Ordered chunk IDs. Rehydrate from the currently authorized index and verify the citations before generation. | Embedding model version, index generation, retrieval settings, effective access scope and a keyed digest of the normalized standalone query | 60 seconds |
+| Precomputed risky-clause recommendation read | Recommendation and reviewed source clause IDs. Resolve the current approved alternatives before returning them. | Reviewed Clause Library version, scoring version, effective access scope and the selected party | 120 seconds |
+
+**Access and data handling.** Derive the tenant and access scope from server-side identity. Authorize the requested contract and resolve its active version before any cache lookup, including a hit. Recheck access and version before returning results if they could have changed during inference. Bypass shared caching for multi-turn or sensitive queries. Keep raw contract text, raw questions, prompts, conversation history and generated answers out of these caches. Set `Cache-Control: no-store` on contract responses to prevent browser and proxy caching.
+
+**Invalidation.** Publish the active contract, index and Clause Library versions only after their replacements are ready. New versions select fresh keys and trigger an asynchronous purge of old entries. On deletion or access revocation, deny reads at the authorization layer immediately and purge affected cache entries. A fill that started before invalidation must verify the current version and access scope before it writes. TTL limits how long entries are kept. Version checks and authorization determine which entries the service can return.
+
+**Load and failures.** Use cache-aside reads with maximum entry and memory limits, least-recently-used eviction, and small TTL jitter. Coalesce concurrent misses for the same authorized key. Cap the number of fills and apply per-tenant rate limits so a cache outage cannot overwhelm search or generation. If the cache is unavailable, bypass it within those limits and use the normal inference path. Follow the documented RAG fallback if search or generation is unavailable. Cache successful results only.
+
+**Verification and metrics.** Load-test cold, warm and cache-outage paths. Track hit rate, end-to-end P95, backend search calls, evictions and invalidation failures without logging keys or contract text. Compare against the [Session 5 deployment assumptions](05-deployment-and-context.md) and the capstone latency budget. Test the same query across tenants, a version switch during a cache fill, Clause Library changes, access revocation and deletion. Require zero stale or unauthorized hits in these cases.
 
 ## CI guardrail
 [Static checks](../guardrails/check_guardrails.py) run on pull requests. The supplied prompt and search stub demonstrate the required patterns; they are not a production implementation.
