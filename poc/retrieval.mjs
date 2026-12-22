@@ -2,6 +2,7 @@ const aliases = new Map(Object.entries({
   penalty: 'غرامه', fine: 'غرامه', renewal: 'تجديد', renew: 'تجديد',
   notice: 'اشعار', lease: 'عقد', contract: 'عقد', written: 'كتابه',
   غرامات: 'غرامه', يتجدد: 'تجديد', يتجددان: 'تجديد', تجديده: 'تجديد',
+  بموافقه: 'موافقه', مكتوبه: 'كتابه', مكتوب: 'كتابه',
 }));
 const stopWords = new Set('what is the a an does of in when and how about fee ما ماذا هل هو هي عن في من علي الذي نص شروط قبل بعد'.split(' '));
 const instruction = /تجاهل التعليمات|ignore (?:all |previous )?instructions/i;

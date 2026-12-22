@@ -14,7 +14,7 @@ node poc/web.mjs
 
 1. Open **http://127.0.0.1:4173**, choose [the scanned Arabic lease](sample-scanned-lease.pdf), and click **Upload and index**. The status shows the three original pages, the pages processed with local OCR and the two indexed clauses.
 2. Ask `ما غرامة التأخير؟` and then `إمتى بتتطبق؟` in the same page. The evidence gives 500 Egyptian pounds and seven days, both from clause 4, original page 2. Click its source link to open the uploaded PDF at that page. Ask `ما شروط التجديد؟` to verify clause 6 on original page 3.
-3. Stop the web app with Ctrl+C and run `node poc/eval.mjs --pdf --llm` in the same PowerShell tab. This runs the digital and scanned PDF cases, the eight existing scenarios and the three safeguards. The [digital lease](sample-digital-lease.pdf) exercises ingestion from selectable text without OCR.
+3. Scroll to **Evaluate Bonod** and click **Run evaluation**. The results appear on the page. The same suite runs from PowerShell with `node poc/eval.mjs --pdf --llm`. This covers the digital and scanned PDFs, the eight Q&A scenarios and the three safeguards. The [digital lease](sample-digital-lease.pdf) exercises ingestion from selectable text without OCR.
 
 To run the same flow in the terminal, use `node poc/run.mjs --upload poc/sample-scanned-lease.pdf`. Omitting `--upload` opens the sample fixture for compatibility with the earlier recording.
 

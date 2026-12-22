@@ -1,6 +1,8 @@
+import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { parseArgs, promisify } from 'node:util';
 import { createSession } from './bonod.mjs';
 import { createLocalGateway } from './gateway.mjs';
 import { contractByteLimit, ingestContract } from './ingest.mjs';
@@ -12,6 +14,10 @@ const port = 4173;
 const host = `127.0.0.1:${port}`;
 const origin = `http://${host}`;
 const sessions = new Map();
+const execute = promisify(execFile);
+const evaluationScript = fileURLToPath(new URL('./eval.mjs', import.meta.url));
+const evaluationArgs = [evaluationScript, '--pdf', ...(generate ? ['--llm'] : [])];
+let evaluationRunning = false;
 
 function reply(response, status, data) {
   response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -41,6 +47,22 @@ const server = createServer(async (request, response) => {
     return response.end(page);
   }
   try {
+    if (request.method === 'POST' && request.url === '/evaluation') {
+      if (evaluationRunning) return reply(response, 409, { error: 'An evaluation is already running.' });
+      evaluationRunning = true;
+      try {
+        const result = await execute(process.execPath, evaluationArgs, { windowsHide: true, timeout: 480_000 });
+        return reply(response, 200, { passed: true, mode: generate ? 'local LLM' : 'extractive', output: result.stdout });
+      } catch (error) {
+        if (error.killed) return reply(response, 504, { error: 'The evaluation timed out.' });
+        if (typeof error.code !== 'number') throw error;
+        return reply(response, 200, {
+          passed: false, mode: generate ? 'local LLM' : 'extractive', output: [error.stdout, error.stderr].filter(Boolean).join('\n'),
+        });
+      } finally {
+        evaluationRunning = false;
+      }
+    }
     if (request.method === 'POST' && request.url === '/upload') {
       if (sessions.size >= 32) return reply(response, 503, { error: 'Restart Bonod to clear demo uploads.' });
       const name = decodeURIComponent(request.headers['x-contract-name'] ?? '');

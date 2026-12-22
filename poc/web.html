@@ -23,6 +23,7 @@
   .answer { padding: 12px; background: #edf6f5; border-radius: 8px; }
   .sources { display: flex; flex-wrap: wrap; gap: 12px; }
   .sources a { color: #08656b; }
+  .evaluation-output { white-space: pre-wrap; overflow-wrap: anywhere; background: #edf6f5; border-radius: 8px; padding: 12px; }
 </style>
 <main>
   <header><h1>Bonod</h1><p>Upload a contract and ask questions with clause and page citations.</p></header>
@@ -41,6 +42,13 @@
       <button id="askButton" disabled>Ask Bonod</button>
     </form>
     <div id="turns" aria-live="polite"></div>
+  </section>
+  <section aria-labelledby="evaluation-title">
+    <h2 id="evaluation-title">Evaluate Bonod</h2>
+    <p>Run the PDF, OCR, question-answering, and safeguard checks on the sample contracts.</p>
+    <button id="evaluationButton" type="button">Run evaluation</button>
+    <p id="evaluationStatus" role="status"></p>
+    <pre id="evaluationOutput" class="evaluation-output" hidden></pre>
   </section>
 </main>
 <script>
@@ -62,7 +70,28 @@
     byId('uploadButton').disabled = value;
     byId('askButton').disabled = value || !contractId;
     question.disabled = value || !contractId;
+    byId('evaluationButton').disabled = value;
   }
+
+  byId('evaluationButton').addEventListener('click', async () => {
+    const evaluationStatus = byId('evaluationStatus');
+    const output = byId('evaluationOutput');
+    busy(true);
+    output.hidden = true;
+    output.textContent = '';
+    evaluationStatus.textContent = 'Running evaluation. The local model may take a minute…';
+    try {
+      const data = await send('/evaluation');
+      output.textContent = data.output;
+      output.hidden = false;
+      evaluationStatus.textContent = data.passed
+        ? `Evaluation passed (${data.mode}).` : `Evaluation found failures (${data.mode}).`;
+    } catch (error) {
+      evaluationStatus.textContent = error.message;
+    } finally {
+      busy(false);
+    }
+  });
 
   byId('upload').addEventListener('submit', async event => {
     event.preventDefault();
