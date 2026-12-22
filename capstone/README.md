@@ -4,7 +4,7 @@ Bonod is an Arabic/English contract review assistant. The walkthrough follows a 
 
 - [Architecture document (PDF)](architecture-document.pdf)
 - [Walkthrough slides (PDF)](walkthrough-slides.pdf)
-- [PoC walkthrough video]
+- [PoC walkthrough video](https://drive.google.com/file/d/1IHZRPDrtD2Am84ed36CS0B44Musg6-5_/view?usp=sharing)
 
 ## A. Framing and governance
 
@@ -64,4 +64,4 @@ Expose a future read-only `get_contract_metadata(contract_id)` tool. Return `con
 
 ## Submission status
 
-The [local PoC](../poc/README.md) supports browser upload of PDFs and UTF-8 contracts, Arabic OCR for scanned pages, in-memory cosine vector search, and cited answers from local Qwen2.5-0.5B-Instruct. Citations link to the original PDF page. The narrated video documents the earlier extractive mode. All three architecture views have editable sources and PNG exports.
+The [local PoC](../poc/README.md) supports browser upload of PDFs and UTF-8 contracts, Arabic OCR for scanned pages, in-memory cosine vector search, and cited answers from local Qwen2.5-0.5B-Instruct. Citations link to the original PDF page. All three architecture views have editable sources and PNG exports.
